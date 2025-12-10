@@ -1,0 +1,28 @@
+import os
+import json
+import argparse
+from pipeline import process_floorplan
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", "-i", required=True, help="Input folder with floor plan images")
+    parser.add_argument("--output", "-o", default="outputs", help="Output folder for JSON results")
+    args = parser.parse_args()
+
+    os.makedirs(args.output, exist_ok=True)
+
+    for fname in sorted(os.listdir(args.input)):
+        if fname.lower().endswith(('.png', '.jpg', '.jpeg')):
+            input_path = os.path.join(args.input, fname)
+            print(f"🚀 Processing: {fname}")
+            try:
+                result = process_floorplan(input_path)
+                output_path = os.path.join(args.output, os.path.splitext(fname)[0] + ".json")
+                with open(output_path, "w", encoding="utf-8") as f:
+                    json.dump(result, f, indent=2, ensure_ascii=False)
+                print(f"✅ Saved: {output_path}")
+            except Exception as e:
+                print(f"❌ Error processing {fname}: {e}")
+
+if __name__ == "__main__":
+    main()
